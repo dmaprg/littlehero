@@ -1,0 +1,1 @@
+print('Agent is alive!')
