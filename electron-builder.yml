@@ -1,21 +1,23 @@
 appId: com.littlehero.desktop
 productName: Little Hero
 asar: true
-icon: resources/icons/icon.png
+icon: release/littlehero-icon.png
 
 directories:
   output: release
 
 files:
   - out/**/*
-  - resources/**/*
   - package.json
 
+asarUnpack:
+  - node_modules/@github/copilot-*/**/*
+
 win:
+  executableName: LittleHero
   target:
     - target: nsis
-      arch:
-        - x64
+      arch: [x64]
 
 nsis:
   oneClick: false
@@ -24,7 +26,6 @@ nsis:
 mac:
   target:
     - target: dmg
-      arch:
-        - arm64
-  category: public.app-category.entertainment
-  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+      arch: [arm64]
+  category: public.app-category.video
+  artifactName: LittleHero-${version}-Mac-${arch}.${ext}

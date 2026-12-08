@@ -1,0 +1,18 @@
+:root {
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #17243b;
+  background: #f5f7fb;
+  color-scheme: light;
+  font-synthesis: none;
+  font-size: 13px;
+  accent-color: #6754e4;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; min-width: 0; }
+body, #root { height: 100dvh; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .46; cursor: not-allowed; }
+:where(button, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid #6b58e7; outline-offset: 2px; }

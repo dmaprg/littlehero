@@ -1,0 +1,13 @@
+---
+description: Little Hero chat shortcuts for building runnable local desktop releases
+alwaysApply: true
+---
+
+# Little Hero build shortcuts
+
+When the user's entire message is `pc` or `mc` (ignoring surrounding whitespace and case), build the Little Hero source in this checkout. `../littlehero-studio` contains the older implementation and is not the build source.
+
+- `pc`: On Windows run `npm.cmd run run:win` in PowerShell. Launch-check `Run/LittleHero.exe` with its bundled dependencies; keep `Run/` ignored by Git.
+- `mc`: Run `npm run portable:mac:arm64` on macOS. Produce and launch-check the Apple silicon `.app` in `release/mac-arm64/`. If only a Windows host is available, state that a Mac build host is needed.
+
+Report the resulting artifact path and the verification performed. These shortcuts request local builds only, with no publishing.

@@ -1,23 +1,16 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "strict": true,
-    "noUncheckedIndexedAccess": true,
     "noEmit": true,
-    "esModuleInterop": true,
+    "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true,
     "types": ["node", "vite/client"]
   },
-  "include": [
-    "electron.vite.config.ts",
-    "eslint.config.js",
-    "vitest.config.ts",
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "tests/**/*.ts"
-  ]
+  "include": ["app/**/*.ts", "app/**/*.tsx", "tests/**/*.ts", "electron.vite.config.ts"]
 }
