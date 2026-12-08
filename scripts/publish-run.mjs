@@ -40,6 +40,26 @@ async function bundleFiles(staging, destination, backup, createdDirectories, sub
   return files
 }
 
+async function retiredFiles(destination, backup, directories, subdir) {
+  const directory = join(destination, subdir)
+  const info = await lstat(directory).catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+    return null
+  })
+  if (!info) return []
+  if (!info.isDirectory()) return [subdir]
+  const entries = await readdir(directory, { withFileTypes: true })
+  await mkdir(join(backup, subdir), { recursive: true })
+  directories.push(directory)
+  const files = []
+  for (const entry of entries) {
+    const name = join(subdir, entry.name)
+    if (entry.isDirectory()) files.push(...await retiredFiles(destination, backup, directories, name))
+    else files.push(name)
+  }
+  return files
+}
+
 for (const file of ['LittleHero.exe', 'resources/app.asar', 'icudtl.dat']) {
   if (!(await stat(join(unpacked, file))).isFile()) throw new Error(`Missing Windows build file: ${file}`)
 }
@@ -60,6 +80,7 @@ const published = []
 const overwrite = new Set()
 const overwritten = []
 const createdDirectories = []
+const retiredDirectories = []
 let keepBackup = false
 try {
   await cp(unpacked, prepared, { recursive: true })
@@ -71,14 +92,22 @@ try {
   }
   try {
     const entries = (await bundleFiles(prepared, destination, previous, createdDirectories)).filter((name) => name !== 'LittleHero.exe')
+    const unpackedResources = join('resources', 'app.asar.unpacked')
+    // Retire the previous build's unpacked modules if this build no longer uses any.
+    const hasUnpackedResources = await lstat(join(prepared, unpackedResources)).then(() => true, (error) => {
+      if (error.code !== 'ENOENT') throw error
+      return false
+    })
+    const retired = new Set(hasUnpackedResources || !current ? [] :
+      await retiredFiles(destination, previous, retiredDirectories, unpackedResources))
     // Keep directories in place: Explorer or the IDE can hold open handles to them.
     // Remove the old launcher first and publish the new launcher last.
-    for (const name of ['LittleHero.exe', ...entries]) {
+    for (const name of ['LittleHero.exe', ...entries, ...retired]) {
       try { await move(join(destination, name), join(previous, name)) }
       catch (error) {
         if (error.code === 'ENOENT') continue
         const installed = join(destination, name)
-        if (name === 'LittleHero.exe' || !isSharingError(error) || !(await lstat(installed)).isFile()) throw error
+        if (name === 'LittleHero.exe' || retired.has(name) || !isSharingError(error) || !(await lstat(installed)).isFile()) throw error
         // A reader may allow in-place writes but deny rename/delete (notably for app.asar).
         await copyFile(installed, join(previous, name))
         overwrite.add(name)
@@ -107,6 +136,7 @@ try {
     for (const directory of createdDirectories.reverse()) await rmdir(directory).catch(() => undefined)
     throw new Error('Could not update Run. If Little Hero is open, close it before rebuilding.', { cause })
   }
+  for (const directory of retiredDirectories.reverse()) await rmdir(directory).catch(() => undefined)
   console.log(join(destination, 'LittleHero.exe'))
 } finally {
   if (!keepBackup) await rm(transaction, { recursive: true, force: true, maxRetries: 4 })

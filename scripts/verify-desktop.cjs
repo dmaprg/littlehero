@@ -103,27 +103,10 @@ async function settingsViews(window) {
   const settings = await ready
   await eventually(settings, `Boolean(document.querySelector('.lh-provider'))`)
   assert.notEqual(window.id, settings.id)
+  assert.equal(await evaluate(settings, `document.querySelectorAll('.lh-provider').length`), 3)
   assert.equal(await evaluate(settings, `document.querySelectorAll('input[name="engine"]').length`), 3)
-  assert.ok(await evaluate(settings, `Boolean(document.querySelector('.lh-copilot select')) &&
-    document.querySelector('.lh-copilot input[type="checkbox"]').checked === false`))
+  assert.equal(await evaluate(settings, `typeof hero.checkCopilot`), 'undefined')
   if (process.env.HERO_SCREENSHOTS) await screenshot(settings, 'ai-settings.png')
-  if (process.env.HERO_TEST_COPILOT_RUNTIME) {
-    await evaluate(settings, `Array.from(document.querySelectorAll('.lh-copilot button'))
-      .find((button) => button.textContent.includes('检查账号与模型')).click()`)
-    for (let count = 0; count < 55; count++) {
-      if (await evaluate(settings, `Boolean(document.querySelector('.lh-copilot p[role="status"]'))`)) break
-      await delay(400)
-    }
-    const status = await evaluate(settings, `document.querySelector('.lh-copilot p[role="status"]')?.textContent`)
-    assert.match(status ?? '', /未登录|Copilot 已连接|账号没有可用/, 'Expected the bundled Copilot runtime to report its auth status')
-    console.log(`Copilot runtime: ${status?.split(' · ').filter((part) => !part.startsWith('@')).join(' · ')}`)
-  }
-  await evaluate(settings, `document.querySelector('.lh-copilot input[type="checkbox"]').click()`)
-  await evaluate(settings, `Array.from(document.querySelectorAll('.lh-settings-footer button')).find((item) => item.innerText === '保存').click()`)
-  await eventually(settings, `(async () => {
-    const value = await hero.getAiSettings();
-    return value.copilotEnabled && value.engine === 'comfy';
-  })()`)
   const ids = [randomUUID(), randomUUID()]
   await evaluate(settings, `(async () => {
     const settings = await hero.getAiSettings();
@@ -146,8 +129,6 @@ async function settingsViews(window) {
   await evaluate(window, 'hero.openSettings()')
   const form = await reopened
   await eventually(form, `document.querySelectorAll('.lh-profile-actions select option').length === 3`)
-  assert.equal(await evaluate(form, `document.querySelector('.lh-copilot input[type="checkbox"]').checked`), true)
-  await evaluate(form, `document.querySelector('.lh-copilot input[type="checkbox"]').click()`)
   const port = provider.address().port
   await evaluate(form, `document.querySelectorAll('input[name="engine"]')[1].click()`)
   await evaluate(form, `{
@@ -159,7 +140,7 @@ async function settingsViews(window) {
   await evaluate(form, `Array.from(document.querySelectorAll('.lh-settings-footer button')).find((item) => item.innerText === '保存').click()`)
   await eventually(form, `(async () => {
     const value = await hero.getAiSettings();
-    return value.localUrl === 'http://127.0.0.1:${port}/v1' && !value.copilotEnabled;
+    return value.engine === 'local-api' && value.localUrl === 'http://127.0.0.1:${port}/v1';
   })()`)
   form.close()
 }

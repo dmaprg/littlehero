@@ -86,8 +86,6 @@ export interface AiSettings {
   localVideoModel: string
   cloudProfiles: CloudProfile[]
   cloudId: string
-  copilotEnabled: boolean
-  copilotModel: string
   maxScenes: number
   timeoutMinutes: number
   defaultOutput: Output
@@ -96,11 +94,6 @@ export interface AiSettings {
 export interface ProviderStatus {
   ready: boolean
   message: string
-}
-
-export interface CopilotStatus extends ProviderStatus {
-  login?: string
-  models: { id: string; name: string }[]
 }
 
 export interface ModelProgress {
@@ -130,8 +123,6 @@ export interface HeroAPI {
   getAiSettings(): Promise<AiSettings>
   saveAiSettings(settings: AiSettings, keyUpdates?: { profileId: string; key: string }[]): Promise<AiSettings>
   probeProvider(settings: AiSettings): Promise<ProviderStatus>
-  checkCopilot(): Promise<CopilotStatus>
-  copyCopilotLoginCommand(): Promise<void>
   installWan(): Promise<void>
   cancelWan(): Promise<void>
   getModelProgress(): Promise<ModelProgress>
@@ -147,8 +138,6 @@ export const defaults: AiSettings = {
   localVideoModel: '',
   cloudProfiles: [],
   cloudId: '',
-  copilotEnabled: false,
-  copilotModel: '',
   maxScenes: 5,
   timeoutMinutes: 30,
   defaultOutput: { width: 1280, height: 720, seconds: 4 }

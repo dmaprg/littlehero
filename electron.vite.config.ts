@@ -6,7 +6,7 @@ const root = (path: string) => resolve(import.meta.dirname, path)
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin({ exclude: ['@github/copilot-sdk', 'vscode-jsonrpc'] })],
+    plugins: [externalizeDepsPlugin()],
     build: { rollupOptions: { input: root('app/main/index.ts') } }
   },
   preload: {

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -87,16 +87,23 @@ describe('local workbench storage', () => {
     expect(outputSchema.safeParse({ width: 1280, height: 720, seconds: 30 }).success).toBe(false)
   })
 
-  it('keeps existing video settings and defaults Copilot to off for older preferences', async () => {
+  it('keeps video settings and saved credentials while dropping legacy Copilot preferences', async () => {
     await usingLibrary(async (library) => {
-      const { copilotEnabled: _enabled, copilotModel: _model, ...legacy } = defaults
-      await writeFile(join(library.root, 'preferences.json'), JSON.stringify({
-        settings: { ...legacy, engine: 'local-api', localUrl: 'http://127.0.0.1:9200/v1' }, sealedKeys: {}
+      const id = randomUUID()
+      const endpoint = 'https://example.com/v1'
+      const settings = { ...defaults, engine: 'cloud', cloudId: id, maxScenes: 7, cloudProfiles: [{
+        id, endpoint, name: '测试方案', videoModel: 'video', plannerModel: 'planner',
+        allowsChildPortraits: true, noTraining: true, dpa: true, approvalEndpoint: endpoint, keyConfigured: false
+      }] }
+      const sealedKeys = { [id]: { endpoint, box: 'encrypted-fixture' } }
+      const file = join(library.root, 'preferences.json')
+      await writeFile(file, JSON.stringify({
+        settings: { ...settings, copilotEnabled: true, copilotModel: 'old-model' }, sealedKeys
       }))
-      const prefs = await library.loadPreferences()
-      expect(prefs.settings).toMatchObject({ engine: 'local-api', localUrl: 'http://127.0.0.1:9200/v1', copilotEnabled: false, copilotModel: '' })
-      await library.setPreferences({ ...prefs, settings: { ...prefs.settings, copilotEnabled: true, copilotModel: 'test-model' } })
-      expect((await library.loadPreferences()).settings).toMatchObject({ engine: 'local-api', copilotEnabled: true, copilotModel: 'test-model' })
+      const current = await library.loadPreferences()
+      expect(current).toEqual({ settings, sealedKeys })
+      await library.setPreferences(current)
+      expect(JSON.parse(await readFile(file, 'utf8'))).toEqual(current)
     })
   })
 
@@ -132,7 +139,7 @@ describe('online planner safety', () => {
     expect(send).toHaveBeenCalledOnce()
   })
 
-  it('accepts valid Copilot JSON and falls back on invalid output or disconnect', async () => {
+  it('accepts valid planner JSON and falls back on invalid output or disconnect', async () => {
     const story = '在花园里看星星。'
     const valid = vi.fn(async () => '```json\n{"scenes":["在花园里望向星空。"]}\n```')
     expect(await planStory(story, 4, valid)).toEqual({ online: true, descriptions: ['在花园里望向星空。'] })

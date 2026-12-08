@@ -4,7 +4,6 @@ import { dialog, nativeImage, type BrowserWindow } from 'electron'
 import { z } from 'zod'
 import { mediaScheme, photoSlot, type Draft, type ModelProgress, type Photo, type Project, type Workspace } from '../shared/contract'
 import { makeScenePrompt, paletteNames, reviewStory } from '../shared/story-policy'
-import { CopilotPlanner } from './copilot'
 import { downloadWan, generateClip, inspectEngine } from './engines'
 import { cloudPlanner, planStory, type Planner } from './planning'
 import { activeName, activeProvider, publicSettings, updatePreferences } from './preferences'
@@ -33,7 +32,7 @@ export class Controller {
     workspace: () => void
     generation: (project: Project, note: string) => void
     model: (progress: ModelProgress) => void
-  }, private readonly copilot: Pick<CopilotPlanner, 'request' | 'status'> = new CopilotPlanner()) {}
+  }) {}
 
   private mutate<T>(fn: () => Promise<T>): Promise<T> {
     const result = this.queue.then(fn)
@@ -161,20 +160,14 @@ export class Controller {
         notes.push('角色图只在本机提取粗略色彩，原图不会提供给模型。')
       } else if (character) notes.push('故事中的商业角色已原创化，未使用所附角色图。')
       let planner: Planner | undefined
-      if (prefs.settings.copilotEnabled) {
-        planner = (instruction, story) => this.copilot.request(prefs.settings.copilotModel, instruction, story)
-      } else {
-        try {
-          const configured = activeProvider(prefs, true).planner
-          if (configured) planner = cloudPlanner(configured)
-        } catch {
-          // An unavailable provider never prevents private, local planning.
-        }
+      try {
+        const configured = activeProvider(prefs, true).planner
+        if (configured) planner = cloudPlanner(configured)
+      } catch {
+        // An unavailable provider never prevents private, local planning.
       }
       const plan = await planStory(review.text, prefs.settings.maxScenes, planner)
-      notes.push(prefs.settings.copilotEnabled
-        ? plan.online ? '由 GitHub Copilot 分镜。' : 'GitHub Copilot 未返回可用分镜，已改用本机内置规则。'
-        : plan.online ? '由所选策划模型分镜。' : '由本机内置规则分镜。')
+      notes.push(plan.online ? '由所选策划模型分镜。' : '由本机内置规则分镜。')
       const project: ProjectRecord = {
         id: projectId, title: draft.title || '未命名作品', createdAt: new Date().toISOString(),
         output: draft.output, engineName: activeName(prefs.settings), costume: outfit,
@@ -248,10 +241,6 @@ export class Controller {
     } catch (error) {
       return { ready: false, message: message(error) }
     }
-  }
-
-  checkCopilot() {
-    return this.copilot.status()
   }
 
   modelProgress() {

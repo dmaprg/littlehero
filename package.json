@@ -12,7 +12,7 @@
     "dev": "electron-vite dev",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "npm run typecheck && npm test && electron-vite build && node scripts/brand-icon.mjs",
+    "build": "npm run typecheck && npm test && electron-vite build",
     "test:desktop": "electron scripts/verify-desktop.cjs",
     "run:win": "npm run build && electron-builder --win --x64 --dir --publish never && node scripts/publish-run.mjs",
     "portable:mac:arm64": "npm run build && electron-builder --mac --arm64 --dir --publish never -c.mac.identity=-",
@@ -20,8 +20,6 @@
     "package:mac:arm64": "npm run build && electron-builder --mac --arm64 --publish never"
   },
   "dependencies": {
-    "@github/copilot": "1.0.88",
-    "@github/copilot-sdk": "0.1.32",
     "lucide-react": "^0.468.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",

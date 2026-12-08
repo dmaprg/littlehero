@@ -4,7 +4,6 @@ export const calls = [
   'getWorkspace', 'saveDraft', 'resetDraft', 'choosePhoto', 'removePhoto', 'giveConsent',
   'createProject', 'retryProject', 'deleteProject', 'exportClip',
   'openSettings', 'closeSettings', 'getAiSettings', 'saveAiSettings', 'probeProvider',
-  'checkCopilot', 'copyCopilotLoginCommand',
   'installWan', 'cancelWan', 'getModelProgress'
 ] as const satisfies readonly (keyof HeroAPI)[]
 

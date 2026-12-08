@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, clipboard, ipcMain, protocol, session } from 'electron'
+import { app, BrowserWindow, ipcMain, protocol, session } from 'electron'
 import { channel, events, type calls } from '../shared/channels'
 import { mediaScheme } from '../shared/contract'
 import { Controller, ipcErrorMessage } from './controller'
-import { CopilotPlanner, copilotCliPath, copilotLoginCommand } from './copilot'
 import { mediaResponse } from './media'
 import { Library } from './state'
 
@@ -64,7 +63,7 @@ function showStudio() {
   }
 }
 
-function bindIpc(service: Controller, copilotCli: string) {
+function bindIpc(service: Controller) {
   function bind(name: typeof calls[number], handle: (window: BrowserWindow, ...args: unknown[]) => unknown) {
     ipcMain.handle(channel(name), async (event, ...args: unknown[]) => {
       try {
@@ -102,14 +101,6 @@ function bindIpc(service: Controller, copilotCli: string) {
   bind('getAiSettings', () => service.settings())
   bind('saveAiSettings', (_window, snapshot, key) => service.saveSettings(snapshot, key))
   bind('probeProvider', (_window, snapshot) => service.probe(snapshot))
-  bind('checkCopilot', (owner) => {
-    if (owner !== preferences) throw new Error('请在 AI 设置中检查 Copilot 账号。')
-    return service.checkCopilot()
-  })
-  bind('copyCopilotLoginCommand', (owner) => {
-    if (owner !== preferences) throw new Error('请在 AI 设置中操作 Copilot 账号。')
-    clipboard.writeText(copilotLoginCommand(copilotCli))
-  })
   bind('installWan', (window) => service.install(window))
   bind('cancelWan', () => service.cancelInstall())
   bind('getModelProgress', () => service.modelProgress())
@@ -122,20 +113,18 @@ else {
     if (process.platform === 'win32') app.setAppUserModelId('com.littlehero.desktop')
     const library = new Library(join(app.getPath('userData'), 'workbench-v2'))
     await library.prepare()
-    const copilotCli = copilotCliPath(app.isPackaged ? join(process.resourcesPath, 'app.asar.unpacked') : join(import.meta.dirname, '../..'))
-    const copilot = new CopilotPlanner(copilotCli)
     const service = new Controller(library, {
       workspace: () => announce(events.workspace),
       generation: (project, message) => announce(events.generation, { project, message }),
       model: (progress) => announce(events.model, progress)
-    }, copilot)
+    })
     controller = service
     // Finish maintenance before allowing the first photo import.
     await service.prune().catch(() => undefined)
     protocol.handle(mediaScheme, (request) => mediaResponse(service, request))
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, done) => done(false))
     session.defaultSession.setPermissionCheckHandler(() => false)
-    bindIpc(service, copilotCli)
+    bindIpc(service)
     showStudio()
     app.on('activate', showStudio)
   }).catch((error: unknown) => {

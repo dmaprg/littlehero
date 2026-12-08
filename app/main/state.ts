@@ -38,8 +38,6 @@ export const settingsSchema = z.object({
   cloudProfiles: z.array(cloudProfile).max(10).refine((profiles) =>
     new Set(profiles.map((profile) => profile.id)).size === profiles.length),
   cloudId: z.union([identifier, z.literal('')]),
-  copilotEnabled: z.boolean().default(defaults.copilotEnabled),
-  copilotModel: z.string().trim().max(200).default(defaults.copilotModel),
   maxScenes: z.number().int().min(1).max(8), timeoutMinutes: z.number().int().min(1).max(90),
   defaultOutput: outputSchema
 })

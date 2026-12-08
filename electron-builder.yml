@@ -1,7 +1,7 @@
 appId: com.littlehero.desktop
 productName: Little Hero
 asar: true
-icon: release/littlehero-icon.png
+icon: resources/icons/icon.png
 
 directories:
   output: release
@@ -9,9 +9,6 @@ directories:
 files:
   - out/**/*
   - package.json
-
-asarUnpack:
-  - node_modules/@github/copilot-*/**/*
 
 win:
   executableName: LittleHero

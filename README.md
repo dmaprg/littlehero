@@ -14,7 +14,6 @@ Little Hero 是给监护人使用的 Electron 短片工作台。主窗口参考 
 - **本地 AI**：先安装并运行新版 [ComfyUI](https://docs.comfy.org/installation/install_comfyui)，让它仅监听回环地址（默认 `http://127.0.0.1:8188`）。在 AI 设置里选择 ComfyUI 实际使用的 `models` 文件夹，可下载并校验约 18 GB 的 [Wan 2.2 TI2V 5B](https://docs.comfy.org/tutorials/video/wan/wan2_2) 权重。使用正面照，较高输出尺寸可以在生成后缩放。先试 640×480／4 秒；速度和兼容性取决于硬件、PyTorch 与 ComfyUI。ComfyUI 的临时目录或历史可能保留照片和视频，清理方式由该实例配置决定。
 - **高级本地**：接入由你管理、仅绑定本机的兼容服务，可接收其他角度的参考照片。
 - **云端**：保存多个独立的 HTTPS 视频 API 方案，每次选择一个。API 密钥经操作系统安全存储加密，并绑定该方案的地址。可选填写同一 API 地址的 OpenAI Chat 兼容策划模型，它仅接收处理后的文字。若无策划模型或策划失败，则在本机分镜。
-- **GitHub Copilot 订阅（仅分镜）**：应用附带官方 Copilot CLI。首次使用，在 AI 设置点「复制登录命令」，在 PowerShell 或 macOS 终端运行，再输入 `/login` 并按提示授权。然后回到 AI 设置检查账号、选择模型（或使用自动选择），勾选并保存。Little Hero 使用本机 CLI 登录凭据，不要求填写 GitHub Token。仅发送通过检查的故事文字，不发送照片、项目名或文件；故事中不要写入个人信息。启用时优先使用 Copilot 策划，连接或校验失败则由本机规则分镜，不会改投其他线上策划服务。视频引擎仍独立选择。
 
 兼容服务的协议（API 地址可以带 `/v1` 前缀）：
 
@@ -40,3 +39,5 @@ npm run portable:mac:arm64 # mc：在 Apple 芯片 Mac 上构建 release/mac-arm
 ```
 
 `Run/` 已被 Git 忽略，下次 Windows 构建会替换该目录中的生成内容。免安装版不包含 AI 引擎和模型。公开分发请另行配置平台签名和公证。
+
+应用图标的矢量源文件是 `resources/icons/icon.svg`。修改后请重新导出同目录下的 `icon.png`（1024×1024，透明背景），打包工具从该 PNG 生成 Windows 和 macOS 图标。

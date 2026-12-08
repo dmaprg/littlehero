@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { CheckCircle2, Clapperboard, Cloud, Cpu, Download, Info, PlugZap, Plus, Settings2, ShieldCheck, Trash2 } from 'lucide-react'
 import { defaults, type AiSettings, type CloudProfile, type Engine, type ModelProgress, type ProviderStatus } from '../shared/contract'
-import { CopilotSettings } from './CopilotSettings'
 import './settings.css'
 
 const pages = [
@@ -164,7 +163,6 @@ export function Settings() {
             <NumericField name="每镜最长等待" value={form.timeoutMinutes} min={1} max={90} unit="分钟" onChange={(timeoutMinutes) => patch({ timeoutMinutes })} />
             <NumericField name="最多场景数" value={form.maxScenes} min={1} max={8} unit="镜" onChange={(maxScenes) => patch({ maxScenes })} />
           </div>
-          <CopilotSettings enabled={form.copilotEnabled} model={form.copilotModel} patch={patch} />
           <h3 className="lh-engine-heading">视频引擎</h3>
           <ProviderCard checked={form.engine === 'comfy'} choose={() => choose('comfy')} title="本地 AI"
             caption="在本机运行视频模型。照片不会发送给在线服务。">
@@ -250,7 +248,7 @@ export function Settings() {
           <div className="lh-privacy-note"><ShieldCheck size={18} /><div><strong>照片与角色参考</strong>
             <p>导入的照片以本地副本保存。角色参考只提取粗略色彩，不传原图。删除作品后，仍在草稿或其他作品使用的照片需要从对应位置移除。</p></div></div>
           <div className="lh-privacy-note"><Cloud size={18} /><div><strong>第三方处理</strong>
-            <p>启用 Copilot 时只发送故事文字，不发送照片。云端视频服务另行配置；上传照片前须确认允许处理儿童照片、不用于训练、DPA 和必要的地区规则。</p></div></div>
+            <p>可选的云端分镜模型只接收故事文字。使用云端视频服务上传照片前，须确认允许处理儿童照片、不用于训练、DPA 和必要的地区规则。</p></div></div>
           <div className="lh-privacy-note"><Info size={18} /><div><strong>逐镜复核与地区要求</strong>
             <p>提示词过滤无法保证输出安全或版权清晰。导出前逐镜检查并标识为 AI 合成。公开发布请另行评估 COPPA、GDPR、中国个人信息保护法和应用商店政策。</p></div></div>
         </>}
