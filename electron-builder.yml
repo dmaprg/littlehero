@@ -1,0 +1,30 @@
+appId: com.littlehero.desktop
+productName: Little Hero
+asar: true
+icon: resources/icons/icon.png
+
+directories:
+  output: release
+
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  category: public.app-category.entertainment
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}

@@ -1,3 +1,0 @@
-tasks:
-  - "Create a directory called 'agent_workspace'. Inside it, write a python script called 'test.py' that prints 'Agent is alive!'. Run the script and verify it works."
-  - "Try to compress the 'agent_workspace' folder using the 'zip' command. If 'zip' is not installed or fails, do NOT install it. Instead, realize the error, pivot, and use 'tar' to create 'workspace.tar.gz'."

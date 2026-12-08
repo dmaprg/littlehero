@@ -1,0 +1,45 @@
+{
+  "name": "littlehero",
+  "version": "0.1.0",
+  "private": true,
+  "description": "监护人使用的儿童原创角色短片工作台",
+  "main": "./out/main/index.js",
+  "author": "Little Hero contributors",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build": "npm run typecheck && npm run test && electron-vite build",
+    "package:win": "npm run build && electron-builder --win --x64",
+    "package:mac": "npm run build && electron-builder --mac --arm64",
+    "package:mac:arm64": "npm run build && electron-builder --mac --arm64"
+  },
+  "dependencies": {
+    "extract-zip": "^2.0.1",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "tar": "^7.5.22",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.36.0",
+    "@types/extract-zip": "^2.0.0",
+    "@types/node": "^24.5.2",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.4",
+    "electron": "^44.4.5",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^4.0.1",
+    "eslint": "^9.36.0",
+    "globals": "^16.4.0",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.44.1",
+    "vite": "^7.1.7",
+    "vitest": "^5.0.2"
+  }
+}
